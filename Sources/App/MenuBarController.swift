@@ -7,6 +7,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let robot: RobotController
     private let brain: RobotBrain
     private let settings: AppSettings
+    private let focus: FocusController
     private let actions: Actions
 
     struct Actions {
@@ -15,10 +16,11 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         var quickAdd: () -> Void
     }
 
-    init(robot: RobotController, brain: RobotBrain, settings: AppSettings, actions: Actions) {
+    init(robot: RobotController, brain: RobotBrain, settings: AppSettings, focus: FocusController, actions: Actions) {
         self.robot = robot
         self.brain = brain
         self.settings = settings
+        self.focus = focus
         self.actions = actions
         super.init()
 
@@ -28,6 +30,21 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.delegate = self
         menu.autoenablesItems = false
         statusItem.menu = menu
+
+        // Remaining time next to the icon while a session runs.
+        observeChanges { [weak self] in
+            guard let self else { return }
+            let f = self.focus
+            let title: String
+            switch f.status {
+            case .idle: title = ""
+            case .running: title = " " + FocusController.format(f.remaining)
+            case .paused: title = " ⏸ " + FocusController.format(f.remaining)
+            }
+            self.statusItem.button?.title = title
+            self.statusItem.button?.font = .monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+            self.statusItem.button?.imagePosition = .imageLeading
+        }
     }
 
     // Rebuilt each time it opens so titles (robot name, Show/Hide) are current.
@@ -42,7 +59,16 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(.separator())
         menu.addItem(item("Open Today", #selector(openPanel)))
         menu.addItem(item("Quick Add…", #selector(quickAdd)))
-        menu.addItem(item("Start Focus", nil, enabled: false))  // Phase 4
+        switch focus.status {
+        case .idle:
+            menu.addItem(item("Start Focus", #selector(toggleFocus)))
+        case .running:
+            menu.addItem(item("Pause Focus (\(FocusController.format(focus.remaining)))", #selector(toggleFocus)))
+            menu.addItem(item("End Session", #selector(endFocus)))
+        case .paused:
+            menu.addItem(item("Resume Focus", #selector(toggleFocus)))
+            menu.addItem(item("End Session", #selector(endFocus)))
+        }
         menu.addItem(.separator())
         menu.addItem(item("Settings…", #selector(showSettings), key: ","))
         #if DEBUG
@@ -102,6 +128,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func showSettings() { actions.openSettings() }
     @objc private func openPanel() { actions.openPanel() }
     @objc private func quickAdd() { actions.quickAdd() }
+    @objc private func toggleFocus() { brain.toggleFocus() }
+    @objc private func endFocus() { focus.stop() }
     @objc private func quit() { NSApp.terminate(nil) }
 }
 

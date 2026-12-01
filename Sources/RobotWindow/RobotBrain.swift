@@ -47,6 +47,17 @@ final class RobotBrain {
     private var nudged = Set<String>()
     private var worriedTimer: Timer?
 
+    // Phase 4: focus + habits (see RobotBrain+Focus.swift)
+    var focus: FocusController?
+    var habits: HabitStore?
+    var notifications: NotificationService?
+    var sounds: ChiptunePlayer?
+    var badge: FocusBadgeController?
+    var summary: TodaySummary?
+    var promptedHabits = Set<String>()
+    var scheduledReminderIDs = Set<String>()
+    var lastHabitDay = ""
+
     private static let historyKey = "lines.history.v1"
 
     init(settings: AppSettings, robot: RobotController, bubbles: BubbleController) {
@@ -200,6 +211,7 @@ final class RobotBrain {
         store?.rolloverIfNeeded()
         store?.reloadIfStale()
         checkDeadlines(now: now)
+        focusAndHabitsBeat(now: now)
 
         // Occasional idle chatter, very rarely.
         if !isAway, robot.animator.mode == .normal,
@@ -272,6 +284,10 @@ final class RobotBrain {
             if soon, let due = task.due {
                 ctx["minutes"] = "\(max(1, Int(due.timeIntervalSince(now) / 60)))"
             }
+            if soon {
+                notifications?.post(.due, id: "due-\(task.id)", title: "due soon: \(task.title)",
+                                    body: "in \(ctx["minutes"] ?? "a few") min", payload: task.id.uuidString)
+            }
             if say(overdue ? .overdueHighPriority : .dueSoon, context: ctx, urgency: .important,
                    action: { [weak self] in self?.openToday() }) {
                 nudged.insert(key)
@@ -303,6 +319,7 @@ final class RobotBrain {
     private func buildContextMenu(_ menu: NSMenu) {
         menu.addItem(ClosureMenuItem("Quick Add…") { [weak self] in self?.quickAdd?() })
         menu.addItem(ClosureMenuItem("Open Today") { [weak self] in self?.openToday() })
+        addFocusAndHabitItems(to: menu)
     }
 
     // MARK: - Persistence

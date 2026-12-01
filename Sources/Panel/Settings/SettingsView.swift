@@ -5,6 +5,7 @@ import KeyboardShortcuts
 struct SettingsView: View {
     @Bindable var settings: AppSettings
     var palettes: PaletteProvider
+    var notifications: NotificationService
 
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @State private var needsApproval = LaunchAtLogin.needsApproval
@@ -67,6 +68,35 @@ struct SettingsView: View {
                 Text("Late nights count as the same day until the reset time. During quiet hours \(settings.displayName) gets sleepy and only talks when you poke it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Focus") {
+                Stepper("Focus: \(settings.focusMinutes) min", value: $settings.focusMinutes, in: 5...120, step: 5)
+                Stepper("Short break: \(settings.shortBreakMinutes) min", value: $settings.shortBreakMinutes, in: 1...30)
+                Stepper("Long break: \(settings.longBreakMinutes) min", value: $settings.longBreakMinutes, in: 5...60, step: 5)
+                Stepper("Long break every \(settings.roundsBeforeLongBreak) rounds", value: $settings.roundsBeforeLongBreak, in: 2...8)
+                Toggle("Start breaks automatically", isOn: $settings.autoStartBreaks)
+                Toggle("Chiptune sounds", isOn: $settings.soundsEnabled)
+            }
+
+            Section("Notifications") {
+                ForEach(NotificationKind.allCases) { kind in
+                    Toggle(kind.label, isOn: Binding(
+                        get: { settings.notificationsEnabled(kind) },
+                        set: { settings.notificationToggles[kind] = $0 }
+                    ))
+                }
+                HStack {
+                    Text(notifications.authorized ? "Notifications are allowed." : "Notifications aren't allowed yet.")
+                        .font(.caption).foregroundStyle(.secondary)
+                    Spacer()
+                    if !notifications.authorized {
+                        Button("Allow") { Task { await notifications.requestAuthorization() } }
+                            .controlSize(.small)
+                    }
+                }
+                Text("Quiet hours and macOS Focus / Do Not Disturb silence these too.")
+                    .font(.caption).foregroundStyle(.secondary)
             }
 
             Section("Shortcuts") {

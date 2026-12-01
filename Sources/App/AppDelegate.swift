@@ -20,9 +20,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let palettes = PaletteProvider(settings: settings)
         let container = Persistence.makeContainer()
         let store = TaskStore(context: container.mainContext, settings: settings)
+        let focus = FocusController(context: container.mainContext, settings: settings)
+        let habits = HabitStore(context: container.mainContext, settings: settings)
+        let notifications = NotificationService(settings: settings)
+        let sounds = ChiptunePlayer(settings: settings)
         let summary = TodaySummary()
 
-        let settingsWindow = SettingsWindowController(settings: settings, palettes: palettes)
+        let settingsWindow = SettingsWindowController(settings: settings, palettes: palettes, notifications: notifications)
         let robot = RobotController(settings: settings, palettes: palettes)
         let bubbles = BubbleController(palettes: palettes)
         let brain = RobotBrain(settings: settings, robot: robot, bubbles: bubbles)
@@ -40,6 +44,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .environment(palettes)
                 .environment(store)
                 .environment(summary)
+                .environment(focus)
+                .environment(habits)
+                .environment(notifications)
         }
 
         // Panel
@@ -63,11 +70,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         brain.panel = panel
         brain.quickAdd = { quickAdd.show() }
         brain.attach(store: store)
+        let badge = FocusBadgeController(palettes: palettes)
+        badge.anchorProvider = anchor
+        brain.attach(focus: focus, habits: habits, notifications: notifications,
+                     sounds: sounds, badge: badge, summary: summary)
+        notifications.onOpen = { kind, _ in
+            switch kind {
+            case .focus: panel.show(tab: .focus)
+            case .habit: panel.show(tab: .habits)
+            case .recap: panel.show(tab: .stats, overlay: .dailyRecap)
+            case .due, .event: panel.show(tab: .today)
+            }
+        }
         store.rolloverIfNeeded()
 
         // Global hotkeys
         KeyboardShortcuts.onKeyUp(for: .quickAdd) { [weak quickAdd] in quickAdd?.toggle() }
         KeyboardShortcuts.onKeyUp(for: .togglePanel) { [weak panel] in panel?.toggle() }
+        KeyboardShortcuts.onKeyUp(for: .startFocus) { [weak brain] in brain?.toggleFocus() }
 
         self.container = container
         self.store = store
@@ -77,7 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         self.panel = panel
         self.quickAdd = quickAdd
         self.menuBar = MenuBarController(
-            robot: robot, brain: brain, settings: settings,
+            robot: robot, brain: brain, settings: settings, focus: focus,
             actions: .init(
                 openSettings: { settingsWindow.show() },
                 openPanel: { panel.show() },

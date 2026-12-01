@@ -7,6 +7,9 @@ import SwiftData
 enum Persistence {
     static let schema = Schema([
         TodoTask.self,
+        FocusSession.self,
+        Habit.self,
+        HabitCheckIn.self,
     ])
 
     static var directory: URL {

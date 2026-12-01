@@ -53,6 +53,13 @@ final class AppSettings {
         static let dayReset = "day.resetMinutes"
         static let quietStart = "day.quietStartMinutes"
         static let quietEnd = "day.quietEndMinutes"
+        static let focusMinutes = "focus.minutes"
+        static let shortBreak = "focus.shortBreak"
+        static let longBreak = "focus.longBreak"
+        static let rounds = "focus.rounds"
+        static let autoBreaks = "focus.autoStartBreaks"
+        static let sounds = "focus.sounds"
+        static let notify = "notify."
     }
 
     // MARK: Robot
@@ -97,6 +104,30 @@ final class AppSettings {
         didSet { defaults.set(quietEndMinutes, forKey: Keys.quietEnd) }
     }
 
+    // MARK: Focus
+
+    var focusMinutes: Int { didSet { defaults.set(focusMinutes, forKey: Keys.focusMinutes) } }
+    var shortBreakMinutes: Int { didSet { defaults.set(shortBreakMinutes, forKey: Keys.shortBreak) } }
+    var longBreakMinutes: Int { didSet { defaults.set(longBreakMinutes, forKey: Keys.longBreak) } }
+    var roundsBeforeLongBreak: Int { didSet { defaults.set(roundsBeforeLongBreak, forKey: Keys.rounds) } }
+    var autoStartBreaks: Bool { didSet { defaults.set(autoStartBreaks, forKey: Keys.autoBreaks) } }
+    var soundsEnabled: Bool { didSet { defaults.set(soundsEnabled, forKey: Keys.sounds) } }
+
+    var pomodoro: PomodoroPlan {
+        PomodoroPlan(focusMinutes: focusMinutes, shortBreakMinutes: shortBreakMinutes,
+                     longBreakMinutes: longBreakMinutes, roundsBeforeLongBreak: roundsBeforeLongBreak)
+    }
+
+    // MARK: Notifications (per type)
+
+    var notificationToggles: [NotificationKind: Bool] {
+        didSet {
+            for (kind, on) in notificationToggles { defaults.set(on, forKey: Keys.notify + kind.rawValue) }
+        }
+    }
+
+    func notificationsEnabled(_ kind: NotificationKind) -> Bool { notificationToggles[kind] ?? true }
+
     // MARK: Derived
 
     /// What the robot calls itself. Falls back to the default if the field is blank.
@@ -120,5 +151,16 @@ final class AppSettings {
         dayResetMinutes = int(Keys.dayReset, 4 * 60)
         quietStartMinutes = int(Keys.quietStart, 23 * 60 + 30)
         quietEndMinutes = int(Keys.quietEnd, 8 * 60)
+        focusMinutes = int(Keys.focusMinutes, 25)
+        shortBreakMinutes = int(Keys.shortBreak, 5)
+        longBreakMinutes = int(Keys.longBreak, 15)
+        roundsBeforeLongBreak = int(Keys.rounds, 4)
+        autoStartBreaks = defaults.object(forKey: Keys.autoBreaks) as? Bool ?? false
+        soundsEnabled = defaults.object(forKey: Keys.sounds) as? Bool ?? true
+        var toggles: [NotificationKind: Bool] = [:]
+        for kind in NotificationKind.allCases {
+            toggles[kind] = defaults.object(forKey: Keys.notify + kind.rawValue) as? Bool ?? true
+        }
+        notificationToggles = toggles
     }
 }

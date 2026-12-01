@@ -2,14 +2,6 @@ import SwiftUI
 
 // Temporary stand-ins for tabs that arrive in later phases.
 
-struct FocusTabView: View {
-    var body: some View { ComingSoonView(title: "focus", line: "focus sessions are coming soon.") }
-}
-
-struct HabitsTabView: View {
-    var body: some View { ComingSoonView(title: "habits", line: "habits and streaks are coming soon.") }
-}
-
 struct StatsTabView: View {
     var body: some View { ComingSoonView(title: "stats", line: "stats are coming soon.") }
 }

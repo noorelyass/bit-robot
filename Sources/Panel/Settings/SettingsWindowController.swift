@@ -7,16 +7,18 @@ import SwiftUI
 final class SettingsWindowController {
     private let settings: AppSettings
     private let palettes: PaletteProvider
+    private let notifications: NotificationService
     private var window: NSWindow?
 
-    init(settings: AppSettings, palettes: PaletteProvider) {
+    init(settings: AppSettings, palettes: PaletteProvider, notifications: NotificationService) {
         self.settings = settings
         self.palettes = palettes
+        self.notifications = notifications
     }
 
     func show() {
         if window == nil {
-            let host = NSHostingController(rootView: SettingsView(settings: settings, palettes: palettes))
+            let host = NSHostingController(rootView: SettingsView(settings: settings, palettes: palettes, notifications: notifications))
             let w = NSWindow(contentViewController: host)
             w.title = "Settings"
             w.styleMask = [.titled, .closable]
