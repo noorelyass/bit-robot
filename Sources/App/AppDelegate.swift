@@ -25,12 +25,26 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let notifications = NotificationService(settings: settings)
         let sounds = ChiptunePlayer(settings: settings)
         let summary = TodaySummary()
+        let stats = StatsService(context: container.mainContext, tasks: store, habits: habits, settings: settings)
 
         let settingsWindow = SettingsWindowController(settings: settings, palettes: palettes, notifications: notifications)
         let robot = RobotController(settings: settings, palettes: palettes)
         let bubbles = BubbleController(palettes: palettes)
         let brain = RobotBrain(settings: settings, robot: robot, bubbles: bubbles)
         robot.onOpenSettings = { settingsWindow.show() }
+        let context = container.mainContext
+        settingsWindow.exportJSON = {
+            do {
+                let data = try ExportService.jsonData(context: context)
+                ExportService.save(data, suggestedName: "robot-export-\(ExportService.dateStamp()).json", type: .json)
+            } catch {
+                Log.app.error("export failed: \(error.localizedDescription, privacy: .public)")
+            }
+        }
+        settingsWindow.exportCSV = {
+            ExportService.save(ExportService.tasksCSV(context: context),
+                               suggestedName: "robot-tasks-\(ExportService.dateStamp()).csv", type: .commaSeparatedText)
+        }
 
         let anchor: () -> (rect: NSRect, screen: NSScreen)? = { [weak robot] in
             guard let robot, !robot.isRobotHidden, let screen = robot.currentScreen else { return nil }
@@ -47,6 +61,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .environment(focus)
                 .environment(habits)
                 .environment(notifications)
+                .environment(stats)
         }
 
         // Panel
@@ -82,6 +97,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             case .due, .event: panel.show(tab: .today)
             }
         }
+        brain.stats = stats
         store.rolloverIfNeeded()
 
         // Global hotkeys

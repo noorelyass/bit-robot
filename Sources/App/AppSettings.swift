@@ -60,6 +60,8 @@ final class AppSettings {
         static let autoBreaks = "focus.autoStartBreaks"
         static let sounds = "focus.sounds"
         static let notify = "notify."
+        static let recapMinutes = "recap.minutes"
+        static let weeklyRecapDay = "recap.weeklyDay"
     }
 
     // MARK: Robot
@@ -103,6 +105,13 @@ final class AppSettings {
     var quietEndMinutes: Int {
         didSet { defaults.set(quietEndMinutes, forKey: Keys.quietEnd) }
     }
+
+    // MARK: Recaps
+
+    /// When the end-of-day recap appears (default 9:00 PM).
+    var recapMinutes: Int { didSet { defaults.set(recapMinutes, forKey: Keys.recapMinutes) } }
+    /// Weekday for the weekly recap (1 = Sunday ... 7 = Saturday).
+    var weeklyRecapWeekday: Int { didSet { defaults.set(weeklyRecapWeekday, forKey: Keys.weeklyRecapDay) } }
 
     // MARK: Focus
 
@@ -151,6 +160,8 @@ final class AppSettings {
         dayResetMinutes = int(Keys.dayReset, 4 * 60)
         quietStartMinutes = int(Keys.quietStart, 23 * 60 + 30)
         quietEndMinutes = int(Keys.quietEnd, 8 * 60)
+        recapMinutes = int(Keys.recapMinutes, 21 * 60)
+        weeklyRecapWeekday = int(Keys.weeklyRecapDay, 1)
         focusMinutes = int(Keys.focusMinutes, 25)
         shortBreakMinutes = int(Keys.shortBreak, 5)
         longBreakMinutes = int(Keys.longBreak, 15)

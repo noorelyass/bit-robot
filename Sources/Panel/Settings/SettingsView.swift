@@ -6,6 +6,8 @@ struct SettingsView: View {
     @Bindable var settings: AppSettings
     var palettes: PaletteProvider
     var notifications: NotificationService
+    var exportJSON: () -> Void = {}
+    var exportCSV: () -> Void = {}
 
     @State private var launchAtLogin = LaunchAtLogin.isEnabled
     @State private var needsApproval = LaunchAtLogin.needsApproval
@@ -65,6 +67,13 @@ struct SettingsView: View {
                            displayedComponents: .hourAndMinute)
                 DatePicker("to", selection: timeBinding(\.quietEndMinutes),
                            displayedComponents: .hourAndMinute)
+                DatePicker("Daily recap at", selection: timeBinding(\.recapMinutes),
+                           displayedComponents: .hourAndMinute)
+                Picker("Weekly recap on", selection: $settings.weeklyRecapWeekday) {
+                    ForEach(1...7, id: \.self) { d in
+                        Text(Calendar.current.weekdaySymbols[d - 1]).tag(d)
+                    }
+                }
                 Text("Late nights count as the same day until the reset time. During quiet hours \(settings.displayName) gets sleepy and only talks when you poke it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
@@ -114,6 +123,12 @@ struct SettingsView: View {
                         needsApproval = LaunchAtLogin.needsApproval
                     }
                 ))
+                HStack {
+                    Text("Export data")
+                    Spacer()
+                    Button("JSON (everything)…", action: exportJSON)
+                    Button("Tasks CSV…", action: exportCSV)
+                }
                 if needsApproval {
                     HStack {
                         Text("macOS needs you to allow this in Login Items.")

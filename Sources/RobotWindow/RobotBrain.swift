@@ -58,6 +58,11 @@ final class RobotBrain {
     var scheduledReminderIDs = Set<String>()
     var lastHabitDay = ""
 
+    // Phase 5: recaps
+    var stats: StatsService?
+    /// Hook for the AI recap (Phase 8): called with the recap when it's shown.
+    var onRecapShown: ((RecapKind, Recap) -> Void)?
+
     private static let historyKey = "lines.history.v1"
 
     init(settings: AppSettings, robot: RobotController, bubbles: BubbleController) {
@@ -212,6 +217,7 @@ final class RobotBrain {
         store?.reloadIfStale()
         checkDeadlines(now: now)
         focusAndHabitsBeat(now: now)
+        recapBeat(now: now)
 
         // Occasional idle chatter, very rarely.
         if !isAway, robot.animator.mode == .normal,
@@ -320,6 +326,39 @@ final class RobotBrain {
         menu.addItem(ClosureMenuItem("Quick Add…") { [weak self] in self?.quickAdd?() })
         menu.addItem(ClosureMenuItem("Open Today") { [weak self] in self?.openToday() })
         addFocusAndHabitItems(to: menu)
+    }
+
+    // MARK: - Recaps
+
+    private static let lastDailyRecapKey = "recap.lastDaily"
+    private static let lastWeeklyRecapKey = "recap.lastWeekly"
+
+    /// Shows the daily recap once a day at the recap time, and the weekly one on
+    /// the chosen weekday. Bubble + notification; clicking opens the card.
+    private func recapBeat(now: Date) {
+        guard let stats, !isQuiet(at: now), !isAway else { return }
+        let cal = Calendar.current
+        let minutes = cal.component(.hour, from: now) * 60 + cal.component(.minute, from: now)
+        guard minutes >= settings.recapMinutes else { return }
+        let today = settings.dayClock.dayKey(for: now)
+        let defaults = UserDefaults.standard
+
+        if defaults.string(forKey: Self.lastDailyRecapKey) != today {
+            defaults.set(today, forKey: Self.lastDailyRecapKey)
+            let recap = stats.dailyRecap()
+            notifications?.post(.recap, id: "recap-daily", title: "today's recap is ready",
+                                body: recap.stats.map { "\($0.label): \($0.value)" }.joined(separator: " · "))
+            say(.recapReady, urgency: .important) { [weak self] in self?.panel?.show(tab: .stats, overlay: .dailyRecap) }
+            onRecapShown?(.daily, recap)
+        } else if cal.component(.weekday, from: now) == settings.weeklyRecapWeekday,
+                  defaults.string(forKey: Self.lastWeeklyRecapKey) != today {
+            defaults.set(today, forKey: Self.lastWeeklyRecapKey)
+            let recap = stats.weeklyRecap()
+            notifications?.post(.recap, id: "recap-weekly", title: "your weekly recap is ready",
+                                body: recap.stats.map { "\($0.label): \($0.value)" }.joined(separator: " · "))
+            say(.weeklyRecapReady, urgency: .important) { [weak self] in self?.panel?.show(tab: .stats, overlay: .weeklyRecap) }
+            onRecapShown?(.weekly, recap)
+        }
     }
 
     // MARK: - Persistence
