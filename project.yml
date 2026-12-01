@@ -32,7 +32,7 @@ targets:
       path: Config/Info.plist
       properties:
         CFBundleDisplayName: Robot
-        CFBundleShortVersionString: "0.1.0"
+        CFBundleShortVersionString: "1.0.0"
         CFBundleVersion: "1"
         LSMinimumSystemVersion: "14.0"
         # Agent app: no Dock icon, no app menu. Lives in the menu bar.

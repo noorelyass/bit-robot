@@ -16,6 +16,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var store: TaskStore?
     private var sync: NotionSyncEngine?
     private var ai: AIService?
+    private var onboarding: OnboardingController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let settings = AppSettings.shared
@@ -39,18 +40,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let brain = RobotBrain(settings: settings, robot: robot, bubbles: bubbles)
         robot.onOpenSettings = { settingsWindow.show() }
         let context = container.mainContext
-        settingsWindow.exportJSON = {
-            do {
-                let data = try ExportService.jsonData(context: context)
-                ExportService.save(data, suggestedName: "robot-export-\(ExportService.dateStamp()).json", type: .json)
-            } catch {
-                Log.app.error("export failed: \(error.localizedDescription, privacy: .public)")
-            }
-        }
-        settingsWindow.exportCSV = {
-            ExportService.save(ExportService.tasksCSV(context: context),
-                               suggestedName: "robot-tasks-\(ExportService.dateStamp()).csv", type: .commaSeparatedText)
-        }
+        settingsWindow.actions = SettingsActions(
+            exportJSON: {
+                do {
+                    let data = try ExportService.jsonData(context: context)
+                    ExportService.save(data, suggestedName: "robot-export-\(ExportService.dateStamp()).json", type: .json)
+                } catch {
+                    Log.app.error("export failed: \(error.localizedDescription, privacy: .public)")
+                }
+            },
+            exportCSV: {
+                ExportService.save(ExportService.tasksCSV(context: context),
+                                   suggestedName: "robot-tasks-\(ExportService.dateStamp()).csv", type: .commaSeparatedText)
+            },
+            resetApp: { ResetService.resetEverything(context: context) },
+            isRobotVisible: { [weak robot] in !(robot?.isRobotHidden ?? false) },
+            setRobotVisible: { [weak robot] visible in robot?.setHidden(!visible) },
+            showOnboarding: { [weak self] in self?.onboarding?.show() }
+        )
 
         let anchor: () -> (rect: NSRect, screen: NSScreen)? = { [weak robot] in
             guard let robot, !robot.isRobotHidden, let screen = robot.currentScreen else { return nil }
@@ -138,6 +145,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 quickAdd: { quickAdd.show() }
             )
         )
+        // First launch: a short tour from the robot.
+        let onboarding = OnboardingController { finish in
+            AnyView(env(OnboardingView(settings: settings, openSettings: { settingsWindow.show() }, finish: finish)))
+        }
+        onboarding.anchorProvider = anchor
+        self.onboarding = onboarding
+        if !OnboardingController.isDone {
+            DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { onboarding.show() }
+        }
         Log.app.info("launched")
     }
 }

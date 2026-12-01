@@ -11,29 +11,34 @@ final class SettingsWindowController {
     private let calendar: CalendarService
     private let sync: NotionSyncEngine
     var ai: AIService?
+    var actions = SettingsActions()
     private var window: NSWindow?
-    var exportJSON: () -> Void = {}
-    var exportCSV: () -> Void = {}
 
-    init(settings: AppSettings, palettes: PaletteProvider, notifications: NotificationService, calendar: CalendarService, sync: NotionSyncEngine) {
-        self.sync = sync
+    init(settings: AppSettings, palettes: PaletteProvider, notifications: NotificationService,
+         calendar: CalendarService, sync: NotionSyncEngine) {
         self.settings = settings
         self.palettes = palettes
         self.notifications = notifications
         self.calendar = calendar
+        self.sync = sync
     }
 
     func show() {
         if window == nil, let ai {
-            let host = NSHostingController(rootView: SettingsView(settings: settings, palettes: palettes, notifications: notifications, calendar: calendar, sync: sync, ai: ai, exportJSON: exportJSON, exportCSV: exportCSV))
-            let w = NSWindow(contentViewController: host)
-            w.title = "Settings"
-            w.styleMask = [.titled, .closable]
+            let view = SettingsView(settings: settings, palettes: palettes, notifications: notifications,
+                                    calendar: calendar, sync: sync, ai: ai, actions: actions)
+            let w = NSWindow(contentViewController: NSHostingController(rootView: view))
+            w.title = "\(settings.displayName) Settings"
+            w.styleMask = [.titled, .closable, .miniaturizable]
             w.isReleasedWhenClosed = false
             w.center()
             window = w
         }
         NSApp.activate()
         window?.makeKeyAndOrderFront(nil)
+    }
+
+    func close() {
+        window?.close()
     }
 }
