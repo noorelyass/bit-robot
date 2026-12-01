@@ -1,0 +1,124 @@
+import Foundation
+import Observation
+import RobotKit
+
+enum RobotSize: String, CaseIterable, Identifiable {
+    case small, medium, large
+    var id: String { rawValue }
+
+    /// Points per sprite pixel. Whole numbers only, so pixels stay crisp.
+    var scale: Int {
+        switch self {
+        case .small: return 3
+        case .medium: return 4
+        case .large: return 5
+        }
+    }
+
+    var displayName: String { rawValue.capitalized }
+}
+
+enum WanderSpeed: String, CaseIterable, Identifiable {
+    case slow, normal, fast
+    var id: String { rawValue }
+
+    /// Sprite pixels per second.
+    var pixelsPerSecond: Double {
+        switch self {
+        case .slow: return 4
+        case .normal: return 6
+        case .fast: return 9
+        }
+    }
+
+    var displayName: String { rawValue.capitalized }
+}
+
+/// User preferences, persisted to UserDefaults. (Secrets go to Keychain, never here.)
+@MainActor
+@Observable
+final class AppSettings {
+    static let shared = AppSettings()
+    static let defaultRobotName = "Bit"
+
+    @ObservationIgnored private let defaults = UserDefaults.standard
+
+    private enum Keys {
+        static let name = "robot.name"
+        static let size = "robot.size"
+        static let palette = "robot.palette"
+        static let wandering = "robot.wandering"
+        static let wanderSpeed = "robot.wanderSpeed"
+        static let sass = "robot.sassLevel"
+        static let dayReset = "day.resetMinutes"
+        static let quietStart = "day.quietStartMinutes"
+        static let quietEnd = "day.quietEndMinutes"
+    }
+
+    // MARK: Robot
+
+    var robotName: String {
+        didSet { defaults.set(robotName, forKey: Keys.name) }
+    }
+
+    var robotSize: RobotSize {
+        didSet { defaults.set(robotSize.rawValue, forKey: Keys.size) }
+    }
+
+    var paletteID: PaletteID {
+        didSet { defaults.set(paletteID.rawValue, forKey: Keys.palette) }
+    }
+
+    var wanderingEnabled: Bool {
+        didSet { defaults.set(wanderingEnabled, forKey: Keys.wandering) }
+    }
+
+    var wanderSpeed: WanderSpeed {
+        didSet { defaults.set(wanderSpeed.rawValue, forKey: Keys.wanderSpeed) }
+    }
+
+    /// 0 = sweet, 1 = lightly sassy, 2 = extra.
+    var sassLevel: Int {
+        didSet { defaults.set(sassLevel, forKey: Keys.sass) }
+    }
+
+    // MARK: Day
+
+    /// Minutes after midnight when a new day starts (default 4:00 AM).
+    var dayResetMinutes: Int {
+        didSet { defaults.set(dayResetMinutes, forKey: Keys.dayReset) }
+    }
+
+    var quietStartMinutes: Int {
+        didSet { defaults.set(quietStartMinutes, forKey: Keys.quietStart) }
+    }
+
+    var quietEndMinutes: Int {
+        didSet { defaults.set(quietEndMinutes, forKey: Keys.quietEnd) }
+    }
+
+    // MARK: Derived
+
+    /// What the robot calls itself. Falls back to the default if the field is blank.
+    var displayName: String {
+        let trimmed = robotName.trimmingCharacters(in: .whitespacesAndNewlines)
+        return trimmed.isEmpty ? Self.defaultRobotName : trimmed
+    }
+
+    var dayClock: DayClock { DayClock(resetMinutes: dayResetMinutes) }
+    var quietHours: TimeWindow { TimeWindow(startMinutes: quietStartMinutes, endMinutes: quietEndMinutes) }
+
+    private init() {
+        let defaults = UserDefaults.standard
+        func int(_ key: String, _ fallback: Int) -> Int { defaults.object(forKey: key) as? Int ?? fallback }
+        robotName = defaults.string(forKey: Keys.name) ?? Self.defaultRobotName
+        robotSize = defaults.string(forKey: Keys.size).flatMap(RobotSize.init(rawValue:)) ?? .medium
+        paletteID = defaults.string(forKey: Keys.palette).flatMap(PaletteID.init(rawValue:)) ?? .pastelBlue
+        wanderingEnabled = defaults.object(forKey: Keys.wandering) as? Bool ?? true
+        wanderSpeed = defaults.string(forKey: Keys.wanderSpeed).flatMap(WanderSpeed.init(rawValue:)) ?? .normal
+        sassLevel = min(max(int(Keys.sass, 1), 0), 2)
+        dayResetMinutes = int(Keys.dayReset, 4 * 60)
+        quietStartMinutes = int(Keys.quietStart, 23 * 60 + 30)
+        quietEndMinutes = int(Keys.quietEnd, 8 * 60)
+    }
+}

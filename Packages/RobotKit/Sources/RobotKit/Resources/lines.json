@@ -1,0 +1,132 @@
+{
+  "greeting": {
+    "sweet": ["hi hi", "oh hey, it's you", "what are we doing today?", "{name} reporting for duty"],
+    "sassy": ["you rang?", "yes? i was very busy standing here", "hello. i accept head pats and tasks"],
+    "extra": ["finally, some attention", "i was in the middle of a very important stare", "you clicked. i noticed. we're friends now"]
+  },
+  "poked": {
+    "sweet": ["hehe that tickles", "okay okay i'm awake", "boop received"],
+    "sassy": ["i'm not a button. well. i'm kind of a button", "poke me one more time and i'm filing a complaint", "my antenna is not a doorbell"],
+    "extra": ["is this what we do instead of tasks now", "every poke is one less task done. just math", "okay that's enough pokes for one business day"]
+  },
+  "dragged": {
+    "sweet": ["wheee", "where are we going?", "adventure time"],
+    "sassy": ["put me down gently please", "i get motion sick, just so you know", "careful, i'm vintage"],
+    "extra": ["unhand me. actually no this is fun", "i did not agree to this field trip", "is this a promotion or a kidnapping"]
+  },
+  "dropped": {
+    "sweet": ["nice spot", "cozy", "this'll do"],
+    "sassy": ["new office. love the view", "i'll allow it", "fine. i live here now"],
+    "extra": ["the real estate market is wild", "i hope this corner has wifi", "i'll be telling everyone about this move"]
+  },
+  "idleChatter": {
+    "sweet": ["just checking in. you're doing great", "tiny reminder to drink some water", "i'm here if you need me", "stretch break? your shoulders will thank you"],
+    "sassy": ["i've been standing here for hours. respect the commitment", "this is my favorite pixel on the screen", "if you need me i'll be here. being adorable"],
+    "extra": ["thinking about upgrading my antenna. thoughts?", "i counted all the pixels on your screen. twice", "i'm not bored. robots don't get bored. (i'm bored)"]
+  },
+  "welcomeBack": {
+    "sweet": ["welcome back!", "oh hi. i kept your seat warm", "there you are"],
+    "sassy": ["oh you're back. i definitely didn't miss you", "i held down the fort. you're welcome", "back! the tasks and i were just talking about you"],
+    "extra": ["you were gone {minutes} minutes. i counted every one", "i almost sent out a search party", "i reorganized nothing while you were away. you're welcome"]
+  },
+  "bedtime": {
+    "sweet": ["getting cozy over here", "it's almost bedtime", "wind down time?"],
+    "sassy": ["i'm in pajama mode. you should be too", "even my antenna is dimming", "cozy mode activated. join me"],
+    "extra": ["i put on my tiny pajamas for this", "the tasks are tucked in. you next", "i'm legally a nightlight now"]
+  },
+  "lateNight": {
+    "sweet": ["it's late. maybe time to rest?", "the to-do list will survive till morning", "sleep is a productivity hack, i heard"],
+    "sassy": ["it's past midnight. the to-do list will survive till morning, will you?", "it's late. i'm judging you a little. lovingly", "the tasks are asleep. join them"],
+    "extra": ["i'm required to tell you it's late. i'm not, but still", "go to bed. i'll guard the tasks", "midnight snack? no. midnight sleep"]
+  },
+  "taskAdded": {
+    "sweet": ["got it, added", "on the list", "noted"],
+    "sassy": ["another one? bold", "added. the list grows stronger", "i'll hold onto that for you"],
+    "extra": ["this list is becoming a novel", "adding it to the pile of destiny", "ooh a new task. it smells fresh"]
+  },
+  "taskDone": {
+    "sweet": ["nice work!", "done and done", "one down!", "bye bye {task}"],
+    "sassy": ["look at you, actually doing things", "one down. i'm proud. don't let it go to your head", "checked off. i felt that"],
+    "extra": ["who are you and what have you done with my procrastinator", "productivity? in this economy?", "i'm telling all the other robots about this"]
+  },
+  "allTasksDone": {
+    "sweet": ["the whole list! amazing", "all done for today. go enjoy yourself", "clean slate. so shiny"],
+    "sassy": ["cleared the whole list?? who ARE you", "zero tasks left. i don't know what to do with myself", "the list is empty. i'm emotional"],
+    "extra": ["i need to sit down. the list is EMPTY", "this has never happened before. probably", "alert the press"]
+  },
+  "snoozedThird": {
+    "sweet": ["snoozing again? that's okay, we'll get it", "maybe this one needs a smaller first step?", "third snooze. want to break it down?"],
+    "sassy": ["this task has been snoozed more than my alarm. just saying", "{task} and the snooze button: a love story", "third time's the charm? or the fourth?"],
+    "extra": ["at this point the snooze button should pay rent", "i'm starting a support group for {task}", "the task is starting to take it personally"]
+  },
+  "rolledOver": {
+    "sweet": ["{n} tasks rolled over to today", "{n} tasks came along from yesterday", "a few leftovers from yesterday. we got this"],
+    "sassy": ["{n} tasks came back for round two", "yesterday's tasks said hi. all {n} of them", "{n} tasks rolled over. they're loyal, i'll give them that"],
+    "extra": ["{n} tasks refused to stay in yesterday", "the leftovers are back. {n} of them", "{n} tasks rolled over. they missed you"]
+  },
+  "overdueHighPriority": {
+    "sweet": ["heads up, {task} is overdue", "{task} slipped past its due time. still doable!", "gentle nudge about {task}"],
+    "sassy": ["so... about that thing that was due earlier", "{task} is overdue. i'm sweating for you", "tiny reminder, {task} is very late"],
+    "extra": ["{task} is overdue and i'm panicking on your behalf", "{task} called. it's feeling neglected", "my sweat drop is for {task}"]
+  },
+  "dueSoon": {
+    "sweet": ["{task} is due soon", "heads up, {task} is coming up", "{task} is due in {minutes} min"],
+    "sassy": ["{task} in {minutes} minutes. just saying", "clock's ticking on {task}", "{task} is almost due. no pressure. some pressure"],
+    "extra": ["{task} is due soon and i'm already nervous", "it's almost {task} o'clock", "{task} approaches. prepare yourself"]
+  },
+  "focusStart": {
+    "sweet": ["focus time. you've got this", "headphones on. let's go", "i'll keep it quiet"],
+    "sassy": ["headphones on. i'll guard the door", "do not disturb mode: engaged", "i'll tell everyone you're in a meeting"],
+    "extra": ["entering the zone. snacks are on standby", "if anyone bothers you they deal with me", "locking in. no distractions. not even me"]
+  },
+  "focusEnd": {
+    "sweet": ["time's up! nice session", "great focus. take a breather", "session done. stretch a little?"],
+    "sassy": ["time's up. go stretch, you look like a shrimp", "done! step away from the keyboard", "break time. that's an order"],
+    "extra": ["you focused so hard i got tired", "brain needs juice. so do i", "break time. go touch some grass. or a plant"]
+  },
+  "breakEnd": {
+    "sweet": ["break's over. ready when you are", "back to it?", "feeling refreshed?"],
+    "sassy": ["break's over. the tasks missed you", "okay, recess is over", "the juice box is empty. back to work"],
+    "extra": ["i finished my juice box. your turn to work", "break time has left the building", "the tasks are getting restless"]
+  },
+  "habitPrompt": {
+    "sweet": ["did you {habit} today?", "how's {habit} going today?", "quick check: {habit}?"],
+    "sassy": ["did {habit} happen today or are we pretending", "{habit} check. be honest", "i'm asking about {habit} again. you know why"],
+    "extra": ["{habit}. today. yes or no. i'm on the edge of my seat", "the {habit} streak is watching", "i'm contractually obligated to ask about {habit}"]
+  },
+  "habitCheckIn": {
+    "sweet": ["checked in! nice", "{habit}: done", "another day of {habit}"],
+    "sassy": ["{habit} done. look at you", "logged it. consistency looks good on you", "streak secured"],
+    "extra": ["{habit} done. i'm making a little trophy", "the streak lives on", "{habit} champion of the day"]
+  },
+  "habitStreak": {
+    "sweet": ["{n} days of {habit}! amazing", "{n} day streak. so proud", "{habit} streak: {n} days"],
+    "sassy": ["{n} days straight. okay consistency queen", "{n} days of {habit}. who even are you", "a {n} day streak. show off"],
+    "extra": ["{n} days. i'm putting this on the fridge", "{n} days of {habit}. legendary behavior", "{n} days. the streak is stronger than my wifi"]
+  },
+  "eventSoon": {
+    "sweet": ["{event} in {minutes} min", "heads up, {event} soon", "{event} is coming up"],
+    "sassy": ["{event} in {minutes} minutes. wrap it up", "{event} soon. maybe find your charger", "{event} is almost here. tabs closed?"],
+    "extra": ["{event} in {minutes}. i'll go quiet and look professional", "{event} incoming. assume the meeting face", "{event} soon. i'll hide my snacks"]
+  },
+  "recapReady": {
+    "sweet": ["your daily recap is ready", "want to see how today went?", "today's numbers are in"],
+    "sassy": ["recap time. let's see the damage", "i made you a little report card", "today's stats are in. spoiler: you showed up"],
+    "extra": ["the recap is ready and it's juicy", "i crunched the numbers. some of them crunched back", "drumroll please. your recap"]
+  },
+  "weeklyRecapReady": {
+    "sweet": ["your weekly recap is ready", "here's how your week went", "a whole week of you. want to see?"],
+    "sassy": ["weekly report card time", "the week in numbers. brace yourself", "i made a chart. i'm very proud of it"],
+    "extra": ["the weekly recap is here and so is my commentary", "seven days of data. i'm basically a scientist now", "this week's recap has plot twists"]
+  },
+  "planReady": {
+    "sweet": ["i made a plan for today. take a look?", "here's an idea for today's order", "plan's ready when you are"],
+    "sassy": ["i planned your day. you're welcome", "behold, a plan", "i did the thinking. you do the doing"],
+    "extra": ["i drew up a battle plan", "plan ready. i even color coded it in my head", "this plan is so good i might frame it"]
+  },
+  "brainError": {
+    "sweet": ["my brain's buffering, try again?", "hmm, that didn't go through. try again?", "lost my train of thought. one more time?"],
+    "sassy": ["my brain took a little nap. one more time?", "thinking too hard. try again?", "my brain's buffering, try again?"],
+    "extra": ["error: thoughts not found. try again?", "my brain left the chat. try again?", "brain.exe stopped working. one more time?"]
+  }
+}
