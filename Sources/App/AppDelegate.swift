@@ -14,6 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var panel: PanelController?
     private var quickAdd: QuickAddController?
     private var store: TaskStore?
+    private var sync: NotionSyncEngine?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let settings = AppSettings.shared
@@ -26,9 +27,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let sounds = ChiptunePlayer(settings: settings)
         let summary = TodaySummary()
         let calendar = CalendarService(settings: settings)
+        let sync = NotionSyncEngine(store: store, settings: settings)
         let stats = StatsService(context: container.mainContext, tasks: store, habits: habits, settings: settings)
 
-        let settingsWindow = SettingsWindowController(settings: settings, palettes: palettes, notifications: notifications, calendar: calendar)
+        let settingsWindow = SettingsWindowController(settings: settings, palettes: palettes, notifications: notifications, calendar: calendar, sync: sync)
         let robot = RobotController(settings: settings, palettes: palettes)
         let bubbles = BubbleController(palettes: palettes)
         let brain = RobotBrain(settings: settings, robot: robot, bubbles: bubbles)
@@ -64,6 +66,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .environment(notifications)
                 .environment(stats)
                 .environment(calendar)
+                .environment(sync)
         }
 
         // Panel
@@ -75,9 +78,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let panel = PanelController(state: panelState, rootView: root)
         panelRef = panel
         panel.anchorProvider = anchor
-        panel.onOpenChange = { [weak robot, weak store] open in
+        panel.onOpenChange = { [weak robot, weak store, weak sync] open in
             robot?.setWanderBlocked(open, reason: "panel")
-            if open { store?.reload() }
+            if open {
+                store?.reload()
+                sync?.syncSoon() // pull on panel open
+            }
         }
 
         // Quick-add bar
@@ -108,6 +114,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         KeyboardShortcuts.onKeyUp(for: .togglePanel) { [weak panel] in panel?.toggle() }
         KeyboardShortcuts.onKeyUp(for: .startFocus) { [weak brain] in brain?.toggleFocus() }
 
+        self.sync = sync
         self.container = container
         self.store = store
         self.settingsWindow = settingsWindow

@@ -291,6 +291,13 @@ final class TaskStore {
         if push { task.needsPush = true }
     }
 
+    /// Changes that came from sync: saved and shown, but not re-queued for pushing
+    /// and not announced (no celebrations for edits made in Notion).
+    func applyRemoteChanges(_ body: () -> Void) {
+        body()
+        commit()
+    }
+
     // MARK: - Rollover
 
     /// At day reset, unfinished tasks from earlier days move to today and are
