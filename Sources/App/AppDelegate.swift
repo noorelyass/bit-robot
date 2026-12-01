@@ -25,9 +25,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let notifications = NotificationService(settings: settings)
         let sounds = ChiptunePlayer(settings: settings)
         let summary = TodaySummary()
+        let calendar = CalendarService(settings: settings)
         let stats = StatsService(context: container.mainContext, tasks: store, habits: habits, settings: settings)
 
-        let settingsWindow = SettingsWindowController(settings: settings, palettes: palettes, notifications: notifications)
+        let settingsWindow = SettingsWindowController(settings: settings, palettes: palettes, notifications: notifications, calendar: calendar)
         let robot = RobotController(settings: settings, palettes: palettes)
         let bubbles = BubbleController(palettes: palettes)
         let brain = RobotBrain(settings: settings, robot: robot, bubbles: bubbles)
@@ -62,6 +63,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .environment(habits)
                 .environment(notifications)
                 .environment(stats)
+                .environment(calendar)
         }
 
         // Panel
@@ -74,7 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         panelRef = panel
         panel.anchorProvider = anchor
         panel.onOpenChange = { [weak robot, weak store] open in
-            robot?.wanderSuppressed = open
+            robot?.setWanderBlocked(open, reason: "panel")
             if open { store?.reload() }
         }
 
@@ -98,6 +100,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
         brain.stats = stats
+        brain.attach(calendar: calendar)
         store.rolloverIfNeeded()
 
         // Global hotkeys

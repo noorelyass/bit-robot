@@ -69,6 +69,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
             menu.addItem(item("Resume Focus", #selector(toggleFocus)))
             menu.addItem(item("End Session", #selector(endFocus)))
         }
+        let presenting = item("Presenting (stay quiet)", #selector(togglePresenting))
+        presenting.state = brain.presentingManually ? .on : .off
+        menu.addItem(presenting)
         menu.addItem(.separator())
         menu.addItem(item("Settings…", #selector(showSettings), key: ","))
         #if DEBUG
@@ -130,6 +133,7 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     @objc private func quickAdd() { actions.quickAdd() }
     @objc private func toggleFocus() { brain.toggleFocus() }
     @objc private func endFocus() { focus.stop() }
+    @objc private func togglePresenting() { brain.setPresenting(!brain.presentingManually) }
     @objc private func quit() { NSApp.terminate(nil) }
 }
 

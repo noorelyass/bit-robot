@@ -24,5 +24,9 @@
 	<string>14.0</string>
 	<key>LSUIElement</key>
 	<true/>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>Bit reads your calendar to show what's next and to stay quiet during meetings. It never changes your calendar.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>Bit reads your calendar to show what's next and to stay quiet during meetings. It never changes your calendar.</string>
 </dict>
 </plist>

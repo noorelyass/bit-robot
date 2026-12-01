@@ -22,7 +22,7 @@ final class RobotBrain {
     static let idleChatterGap: TimeInterval = 45 * 60
     static let awayThreshold: TimeInterval = 10 * 60
 
-    private let settings: AppSettings
+    let settings: AppSettings
     let robot: RobotController
     let bubbles: BubbleController
     private var picker: LinePicker
@@ -57,6 +57,14 @@ final class RobotBrain {
     var promptedHabits = Set<String>()
     var scheduledReminderIDs = Set<String>()
     var lastHabitDay = ""
+
+    // Phase 6: calendar (see RobotBrain+Calendar.swift)
+    var calendarService: CalendarService?
+    var inMeeting = false
+    var isPresenting = false
+    var presentingManually = false
+    var eventNudged = Set<String>()
+    var scheduledEventIDs = Set<String>()
 
     // Phase 5: recaps
     var stats: StatsService?
@@ -124,8 +132,14 @@ final class RobotBrain {
         robot.refresh()
     }
 
-    /// Quiet hours for now; later phases add calendar events and Do Not Disturb.
+    /// Quiet for any reason: quiet hours, a calendar event, or screen sharing.
+    /// (macOS Focus / Do Not Disturb already silences notifications system-wide.)
     func isQuiet(at date: Date = Date()) -> Bool {
+        isInQuietHours(at: date) || isMeetingQuiet
+    }
+
+    /// Just the nightly quiet hours (these also make the robot sleepy).
+    func isInQuietHours(at date: Date = Date()) -> Bool {
         settings.quietHours.contains(date)
     }
 
@@ -147,7 +161,7 @@ final class RobotBrain {
         panel?.toggle()
         guard !wasOpen else { return }
 
-        if isQuiet(at: now) {
+        if isInQuietHours(at: now) {
             robot.animator.blinkNow()
             robot.refresh()
             let hour = Calendar.current.component(.hour, from: now)
@@ -202,8 +216,9 @@ final class RobotBrain {
         }
 
         // Quiet hours <-> sleepy.
+        calendarBeat(now: now)
         if !modeOverridden {
-            let quiet = isQuiet(at: now)
+            let quiet = isInQuietHours(at: now)
             if quiet && robot.animator.mode == .normal {
                 robot.animator.mode = .sleepy
                 robot.refresh()

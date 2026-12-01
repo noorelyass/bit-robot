@@ -6,6 +6,7 @@ struct SettingsView: View {
     @Bindable var settings: AppSettings
     var palettes: PaletteProvider
     var notifications: NotificationService
+    var calendar: CalendarService
     var exportJSON: () -> Void = {}
     var exportCSV: () -> Void = {}
 
@@ -86,6 +87,42 @@ struct SettingsView: View {
                 Stepper("Long break every \(settings.roundsBeforeLongBreak) rounds", value: $settings.roundsBeforeLongBreak, in: 2...8)
                 Toggle("Start breaks automatically", isOn: $settings.autoStartBreaks)
                 Toggle("Chiptune sounds", isOn: $settings.soundsEnabled)
+            }
+
+            Section("Calendar") {
+                switch calendar.access {
+                case .granted:
+                    ForEach(calendar.calendars) { cal in
+                        Toggle(isOn: Binding(
+                            get: { !settings.excludedCalendarIDs.contains(cal.id) },
+                            set: { on in
+                                if on { settings.excludedCalendarIDs.remove(cal.id) } else { settings.excludedCalendarIDs.insert(cal.id) }
+                                calendar.refresh()
+                            }
+                        )) {
+                            HStack(spacing: 6) {
+                                Circle().fill(cal.color).frame(width: 8, height: 8)
+                                Text(cal.title)
+                                Text(cal.source).font(.caption).foregroundStyle(.secondary)
+                            }
+                        }
+                    }
+                    Stepper("Heads-up \(settings.eventLeadMinutes) min before events", value: $settings.eventLeadMinutes, in: 1...60)
+                    Toggle("Go see-through during events", isOn: $settings.dimDuringEvents)
+                case .notDetermined:
+                    HStack {
+                        Text("Show what's next and stay quiet during meetings. Read-only.")
+                            .font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Connect Calendar") { Task { await calendar.requestAccess() } }
+                    }
+                case .denied:
+                    HStack {
+                        Text("Calendar access is off.").font(.caption).foregroundStyle(.secondary)
+                        Spacer()
+                        Button("Open Privacy Settings") { calendar.openPrivacySettings() }
+                    }
+                }
             }
 
             Section("Notifications") {

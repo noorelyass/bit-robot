@@ -62,6 +62,9 @@ final class AppSettings {
         static let notify = "notify."
         static let recapMinutes = "recap.minutes"
         static let weeklyRecapDay = "recap.weeklyDay"
+        static let excludedCalendars = "calendar.excluded"
+        static let eventLead = "calendar.leadMinutes"
+        static let dimDuringEvents = "calendar.dim"
     }
 
     // MARK: Robot
@@ -113,6 +116,16 @@ final class AppSettings {
     /// Weekday for the weekly recap (1 = Sunday ... 7 = Saturday).
     var weeklyRecapWeekday: Int { didSet { defaults.set(weeklyRecapWeekday, forKey: Keys.weeklyRecapDay) } }
 
+    // MARK: Calendar
+
+    /// Calendars to ignore (so newly added calendars are included by default).
+    var excludedCalendarIDs: Set<String> {
+        didSet { defaults.set(Array(excludedCalendarIDs), forKey: Keys.excludedCalendars) }
+    }
+    var eventLeadMinutes: Int { didSet { defaults.set(eventLeadMinutes, forKey: Keys.eventLead) } }
+    /// Go 40% see-through during meetings.
+    var dimDuringEvents: Bool { didSet { defaults.set(dimDuringEvents, forKey: Keys.dimDuringEvents) } }
+
     // MARK: Focus
 
     var focusMinutes: Int { didSet { defaults.set(focusMinutes, forKey: Keys.focusMinutes) } }
@@ -160,6 +173,9 @@ final class AppSettings {
         dayResetMinutes = int(Keys.dayReset, 4 * 60)
         quietStartMinutes = int(Keys.quietStart, 23 * 60 + 30)
         quietEndMinutes = int(Keys.quietEnd, 8 * 60)
+        excludedCalendarIDs = Set(defaults.stringArray(forKey: Keys.excludedCalendars) ?? [])
+        eventLeadMinutes = int(Keys.eventLead, 10)
+        dimDuringEvents = defaults.object(forKey: Keys.dimDuringEvents) as? Bool ?? true
         recapMinutes = int(Keys.recapMinutes, 21 * 60)
         weeklyRecapWeekday = int(Keys.weeklyRecapDay, 1)
         focusMinutes = int(Keys.focusMinutes, 25)

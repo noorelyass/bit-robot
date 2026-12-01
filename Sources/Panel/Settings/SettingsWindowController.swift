@@ -8,19 +8,21 @@ final class SettingsWindowController {
     private let settings: AppSettings
     private let palettes: PaletteProvider
     private let notifications: NotificationService
+    private let calendar: CalendarService
     private var window: NSWindow?
     var exportJSON: () -> Void = {}
     var exportCSV: () -> Void = {}
 
-    init(settings: AppSettings, palettes: PaletteProvider, notifications: NotificationService) {
+    init(settings: AppSettings, palettes: PaletteProvider, notifications: NotificationService, calendar: CalendarService) {
         self.settings = settings
         self.palettes = palettes
         self.notifications = notifications
+        self.calendar = calendar
     }
 
     func show() {
         if window == nil {
-            let host = NSHostingController(rootView: SettingsView(settings: settings, palettes: palettes, notifications: notifications, exportJSON: exportJSON, exportCSV: exportCSV))
+            let host = NSHostingController(rootView: SettingsView(settings: settings, palettes: palettes, notifications: notifications, calendar: calendar, exportJSON: exportJSON, exportCSV: exportCSV))
             let w = NSWindow(contentViewController: host)
             w.title = "Settings"
             w.styleMask = [.titled, .closable]

@@ -37,6 +37,8 @@ targets:
         LSMinimumSystemVersion: "14.0"
         # Agent app: no Dock icon, no app menu. Lives in the menu bar.
         LSUIElement: true
+        NSCalendarsFullAccessUsageDescription: "Bit reads your calendar to show what's next and to stay quiet during meetings. It never changes your calendar."
+        NSCalendarsUsageDescription: "Bit reads your calendar to show what's next and to stay quiet during meetings. It never changes your calendar."
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.noorelyass.robot

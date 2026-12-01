@@ -19,8 +19,13 @@ final class RobotController: NSObject, RobotViewDelegate {
     var contextMenuProvider: ((NSMenu) -> Void)?
 
     let animator = RobotAnimator()
-    /// Set by the brain/panel to stop wandering (panel open, quiet mode...).
-    var wanderSuppressed = false
+    /// Reasons wandering is paused right now (panel open, meeting...).
+    private var wanderBlockers = Set<String>()
+    var wanderSuppressed: Bool { !wanderBlockers.isEmpty }
+
+    func setWanderBlocked(_ blocked: Bool, reason: String) {
+        if blocked { wanderBlockers.insert(reason) } else { wanderBlockers.remove(reason) }
+    }
 
     private let settings: AppSettings
     private let palettes: PaletteProvider
