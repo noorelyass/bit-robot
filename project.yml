@@ -14,6 +14,10 @@ settings:
 packages:
   RobotKit:
     path: Packages/RobotKit
+  # Global hotkeys. MIT license, https://github.com/sindresorhus/KeyboardShortcuts
+  KeyboardShortcuts:
+    url: https://github.com/sindresorhus/KeyboardShortcuts
+    from: 2.0.0
 
 targets:
   Robot:
@@ -23,6 +27,7 @@ targets:
       - path: Sources
     dependencies:
       - package: RobotKit
+      - package: KeyboardShortcuts
     info:
       path: Config/Info.plist
       properties:

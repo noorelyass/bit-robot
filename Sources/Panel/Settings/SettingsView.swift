@@ -1,5 +1,6 @@
 import SwiftUI
 import RobotKit
+import KeyboardShortcuts
 
 struct SettingsView: View {
     @Bindable var settings: AppSettings
@@ -66,6 +67,12 @@ struct SettingsView: View {
                 Text("Late nights count as the same day until the reset time. During quiet hours \(settings.displayName) gets sleepy and only talks when you poke it.")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Shortcuts") {
+                KeyboardShortcuts.Recorder("Quick add", name: .quickAdd)
+                KeyboardShortcuts.Recorder("Open panel", name: .togglePanel)
+                KeyboardShortcuts.Recorder("Start focus", name: .startFocus)
             }
 
             Section("General") {

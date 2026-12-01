@@ -39,6 +39,14 @@ final class RobotBrain {
     /// Set from the debug menu so the heartbeat doesn't undo a forced mode.
     private var modeOverridden = false
 
+    // Wired up by AppDelegate.
+    weak var panel: PanelController?
+    var quickAdd: (() -> Void)?
+    private(set) var store: TaskStore?
+    /// Deadline nudges already shown ("taskID|kind|day").
+    private var nudged = Set<String>()
+    private var worriedTimer: Timer?
+
     private static let historyKey = "lines.history.v1"
 
     init(settings: AppSettings, robot: RobotController, bubbles: BubbleController) {
@@ -109,14 +117,19 @@ final class RobotBrain {
 
     private func robotClicked() {
         let now = Date()
-        recentClicks = recentClicks.filter { now.timeIntervalSince($0) < 4 } + [now]
+        recentClicks = recentClicks.filter { now.timeIntervalSince($0) < 2.5 } + [now]
 
         if recentClicks.count >= 4 {
             recentClicks.removeAll()
+            panel?.close()
             react(.sassy)
             say(.poked, urgency: .reaction)
             return
         }
+
+        let wasOpen = panel?.isOpen ?? false
+        panel?.toggle()
+        guard !wasOpen else { return }
 
         if isQuiet(at: now) {
             robot.animator.blinkNow()
@@ -125,9 +138,8 @@ final class RobotBrain {
             say(hour < 5 ? .lateNight : .bedtime, urgency: .reaction)
             return
         }
-
         react(.wave)
-        if !bubbles.isShowing { say(.greeting, urgency: .reaction) }
+        if panel == nil, !bubbles.isShowing { say(.greeting, urgency: .reaction) }
     }
 
     private func dragStarted() {
@@ -185,6 +197,10 @@ final class RobotBrain {
             }
         }
 
+        store?.rolloverIfNeeded()
+        store?.reloadIfStale()
+        checkDeadlines(now: now)
+
         // Occasional idle chatter, very rarely.
         if !isAway, robot.animator.mode == .normal,
            now.timeIntervalSince(lastIdleChatter) > Self.idleChatterGap,
@@ -199,6 +215,94 @@ final class RobotBrain {
         guard !isQuiet() else { return }
         react(.wave)
         say(.welcomeBack, context: ["minutes": "\(max(10, Int(seconds / 60)))"], urgency: .reaction)
+    }
+
+    // MARK: - Tasks
+
+    func attach(store: TaskStore) {
+        self.store = store
+        store.onEvent { [weak self] event in self?.handle(event) }
+        robot.contextMenuProvider = { [weak self] menu in self?.buildContextMenu(menu) }
+    }
+
+    func openToday() {
+        panel?.show(tab: .today)
+    }
+
+    private func handle(_ event: TaskStore.Event) {
+        switch event {
+        case .added:
+            robot.animator.blinkNow()
+            robot.refresh()
+            if Double.random(in: 0..<1) < 0.5 { say(.taskAdded, urgency: .reaction) }
+        case .completed(let task, let cleared):
+            if cleared {
+                react(.celebrateBig)
+                say(.allTasksDone, urgency: .reaction)
+            } else {
+                react(.celebrate)
+                say(.taskDone, context: ["task": Self.short(task.title)], urgency: .reaction)
+            }
+        case .snoozed(let task):
+            if task.snoozeCount >= 3 {
+                react(.sassy)
+                say(.snoozedThird, context: ["task": Self.short(task.title)], urgency: .reaction)
+            }
+        case .rolledOver(let n):
+            say(.rolledOver, context: ["n": "\(n)"], urgency: .unprompted) { [weak self] in self?.openToday() }
+        case .uncompleted, .changed, .deleted:
+            break
+        }
+    }
+
+    /// High-priority tasks due within 30 minutes or overdue get one nudge each per day,
+    /// with the worried animation.
+    private func checkDeadlines(now: Date) {
+        guard let store else { return }
+        let clock = settings.dayClock
+        let day = clock.dayKey(for: now)
+        for task in store.todayOpen where task.priority == .high {
+            let overdue = task.isOverdue(now: now, clock: clock)
+            let soon = TaskTiming.isDueSoon(due: task.due, hasTime: task.hasDueTime, now: now, within: 30 * 60)
+            guard overdue || soon else { continue }
+            let key = "\(task.id)|\(overdue ? "overdue" : "soon")|\(day)"
+            guard !nudged.contains(key) else { continue }
+
+            var ctx = ["task": Self.short(task.title)]
+            if soon, let due = task.due {
+                ctx["minutes"] = "\(max(1, Int(due.timeIntervalSince(now) / 60)))"
+            }
+            if say(overdue ? .overdueHighPriority : .dueSoon, context: ctx, urgency: .important,
+                   action: { [weak self] in self?.openToday() }) {
+                nudged.insert(key)
+                showWorried(for: 90)
+            }
+            return // one nudge per heartbeat
+        }
+    }
+
+    func showWorried(for seconds: TimeInterval) {
+        guard robot.animator.mode == .normal else { return }
+        robot.animator.mode = .worried
+        robot.refresh()
+        worriedTimer?.invalidate()
+        worriedTimer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated {
+                guard let self, self.robot.animator.mode == .worried else { return }
+                self.robot.animator.mode = .normal
+                self.robot.refresh()
+            }
+        }
+    }
+
+    /// Keeps task titles short enough for a bubble.
+    static func short(_ title: String, max: Int = 28) -> String {
+        title.count <= max ? title : String(title.prefix(max - 1)).trimmingCharacters(in: .whitespaces) + "…"
+    }
+
+    private func buildContextMenu(_ menu: NSMenu) {
+        menu.addItem(ClosureMenuItem("Quick Add…") { [weak self] in self?.quickAdd?() })
+        menu.addItem(ClosureMenuItem("Open Today") { [weak self] in self?.openToday() })
     }
 
     // MARK: - Persistence

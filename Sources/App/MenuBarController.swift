@@ -7,13 +7,19 @@ final class MenuBarController: NSObject, NSMenuDelegate {
     private let robot: RobotController
     private let brain: RobotBrain
     private let settings: AppSettings
-    private let openSettings: () -> Void
+    private let actions: Actions
 
-    init(robot: RobotController, brain: RobotBrain, settings: AppSettings, openSettings: @escaping () -> Void) {
+    struct Actions {
+        var openSettings: () -> Void
+        var openPanel: () -> Void
+        var quickAdd: () -> Void
+    }
+
+    init(robot: RobotController, brain: RobotBrain, settings: AppSettings, actions: Actions) {
         self.robot = robot
         self.brain = brain
         self.settings = settings
-        self.openSettings = openSettings
+        self.actions = actions
         super.init()
 
         statusItem.button?.image = MenuBarIcon.make()
@@ -34,7 +40,8 @@ final class MenuBarController: NSObject, NSMenuDelegate {
         menu.addItem(item(toggle, #selector(toggleRobot)))
         menu.addItem(item("Hide for 1 Hour", #selector(hideForAnHour), enabled: !robot.isRobotHidden))
         menu.addItem(.separator())
-        menu.addItem(item("Quick Add…", nil, enabled: false))   // Phase 3
+        menu.addItem(item("Open Today", #selector(openPanel)))
+        menu.addItem(item("Quick Add…", #selector(quickAdd)))
         menu.addItem(item("Start Focus", nil, enabled: false))  // Phase 4
         menu.addItem(.separator())
         menu.addItem(item("Settings…", #selector(showSettings), key: ","))
@@ -92,7 +99,9 @@ final class MenuBarController: NSObject, NSMenuDelegate {
 
     @objc private func toggleRobot() { robot.setHidden(!robot.isRobotHidden) }
     @objc private func hideForAnHour() { robot.setHidden(true, for: 3600) }
-    @objc private func showSettings() { openSettings() }
+    @objc private func showSettings() { actions.openSettings() }
+    @objc private func openPanel() { actions.openPanel() }
+    @objc private func quickAdd() { actions.quickAdd() }
     @objc private func quit() { NSApp.terminate(nil) }
 }
 
