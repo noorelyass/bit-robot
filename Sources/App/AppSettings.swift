@@ -65,6 +65,10 @@ final class AppSettings {
         static let excludedCalendars = "calendar.excluded"
         static let eventLead = "calendar.leadMinutes"
         static let dimDuringEvents = "calendar.dim"
+        static let aiModel = "ai.model"
+        static let aiBudget = "ai.monthlyBudget"
+        static let aiParse = "ai.parseFallback"
+        static let aiRecaps = "ai.recaps"
     }
 
     // MARK: Robot
@@ -126,6 +130,17 @@ final class AppSettings {
     /// Go 40% see-through during meetings.
     var dimDuringEvents: Bool { didSet { defaults.set(dimDuringEvents, forKey: Keys.dimDuringEvents) } }
 
+    // MARK: Claude (the API key itself lives in the Keychain)
+
+    static let defaultAIModel = "claude-sonnet-5-5"
+    var aiModel: String {
+        didSet { defaults.set(aiModel, forKey: Keys.aiModel) }
+    }
+    /// Soft monthly spend warning in USD (0 = off).
+    var aiMonthlyBudget: Double { didSet { defaults.set(aiMonthlyBudget, forKey: Keys.aiBudget) } }
+    var aiParseFallback: Bool { didSet { defaults.set(aiParseFallback, forKey: Keys.aiParse) } }
+    var aiRecaps: Bool { didSet { defaults.set(aiRecaps, forKey: Keys.aiRecaps) } }
+
     // MARK: Focus
 
     var focusMinutes: Int { didSet { defaults.set(focusMinutes, forKey: Keys.focusMinutes) } }
@@ -176,6 +191,11 @@ final class AppSettings {
         excludedCalendarIDs = Set(defaults.stringArray(forKey: Keys.excludedCalendars) ?? [])
         eventLeadMinutes = int(Keys.eventLead, 10)
         dimDuringEvents = defaults.object(forKey: Keys.dimDuringEvents) as? Bool ?? true
+        let model = defaults.string(forKey: Keys.aiModel)?.trimmingCharacters(in: .whitespaces) ?? ""
+        aiModel = model.isEmpty ? Self.defaultAIModel : model
+        aiMonthlyBudget = defaults.object(forKey: Keys.aiBudget) as? Double ?? 10
+        aiParseFallback = defaults.object(forKey: Keys.aiParse) as? Bool ?? true
+        aiRecaps = defaults.object(forKey: Keys.aiRecaps) as? Bool ?? true
         recapMinutes = int(Keys.recapMinutes, 21 * 60)
         weeklyRecapWeekday = int(Keys.weeklyRecapDay, 1)
         focusMinutes = int(Keys.focusMinutes, 25)

@@ -29,6 +29,7 @@ final class PanelState {
 enum PanelOverlay: Equatable {
     case dailyRecap
     case weeklyRecap
+    case planDay
 }
 
 /// A panel that can take keyboard focus without activating the app.

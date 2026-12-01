@@ -58,9 +58,9 @@ extension RobotBrain {
         }
     }
 
-    func startFocus(task: TodoTask? = nil) {
+    func startFocus(task: TodoTask? = nil, minutes: Int? = nil) {
         Task { await notifications?.requestAuthorization() }
-        focus?.startFocus(task: task)
+        focus?.startFocus(task: task, minutes: minutes)
     }
 
     private func handle(focusEvent event: FocusController.Event) {

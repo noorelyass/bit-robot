@@ -4,6 +4,7 @@ import RobotKit
 /// Text field with live natural-language parsing preview.
 struct QuickAddField: View {
     @Environment(TaskStore.self) private var store
+    @Environment(AIService.self) private var ai
     var autoFocus = false
     var onAdded: ((TodoTask) -> Void)?
 
@@ -42,7 +43,9 @@ struct QuickAddField: View {
     }
 
     private func submit() {
-        guard let task = store.add(text: text) else { return }
+        let original = text
+        guard let task = store.add(text: original) else { return }
+        ai.refineIfMessy(task, original: original)
         text = ""
         onAdded?(task)
     }

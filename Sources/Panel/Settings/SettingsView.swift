@@ -8,6 +8,7 @@ struct SettingsView: View {
     var notifications: NotificationService
     var calendar: CalendarService
     var sync: NotionSyncEngine
+    var ai: AIService
     var exportJSON: () -> Void = {}
     var exportCSV: () -> Void = {}
 
@@ -127,6 +128,8 @@ struct SettingsView: View {
             }
 
             NotionSettingsSection(sync: sync)
+
+            ClaudeSettingsSection(settings: settings, ai: ai)
 
             Section("Notifications") {
                 ForEach(NotificationKind.allCases) { kind in

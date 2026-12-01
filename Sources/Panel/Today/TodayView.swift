@@ -130,6 +130,8 @@ struct TodayView: View {
 struct SummaryStrip: View {
     @Environment(TaskStore.self) private var store
     @Environment(TodaySummary.self) private var summary
+    @Environment(AIService.self) private var ai
+    @Environment(PanelState.self) private var panelState
 
     var body: some View {
         let done = store.doneToday.count
@@ -142,6 +144,17 @@ struct SummaryStrip: View {
                 ForEach(summary.badges) { badge in
                     Chip(text: badge.text, systemImage: badge.icon, color: badge.color)
                         .help(badge.help ?? "")
+                }
+                if ai.isConfigured && !store.todayOpen.isEmpty {
+                    Button {
+                        ai.planMyDay()
+                        panelState.overlay = .planDay
+                    } label: {
+                        Image(systemName: "sparkles")
+                    }
+                    .buttonStyle(.borderless)
+                    .help("Plan my day")
+                    .accessibilityLabel("Plan my day")
                 }
             }
             PixelProgressBar(progress: total == 0 ? 0 : Double(done) / Double(total))

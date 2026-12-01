@@ -57,11 +57,11 @@ final class FocusController {
 
     // MARK: Controls
 
-    func startFocus(task: TodoTask? = nil) {
+    func startFocus(task: TodoTask? = nil, minutes: Int? = nil) {
         if isActive { finish(completed: false) }
         linkedTaskID = task?.id
         linkedTaskTitle = task?.title
-        begin(.focus, minutes: settings.focusMinutes)
+        begin(.focus, minutes: minutes ?? settings.focusMinutes)
     }
 
     func startBreak() {

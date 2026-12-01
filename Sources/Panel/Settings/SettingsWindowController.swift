@@ -10,6 +10,7 @@ final class SettingsWindowController {
     private let notifications: NotificationService
     private let calendar: CalendarService
     private let sync: NotionSyncEngine
+    var ai: AIService?
     private var window: NSWindow?
     var exportJSON: () -> Void = {}
     var exportCSV: () -> Void = {}
@@ -23,8 +24,8 @@ final class SettingsWindowController {
     }
 
     func show() {
-        if window == nil {
-            let host = NSHostingController(rootView: SettingsView(settings: settings, palettes: palettes, notifications: notifications, calendar: calendar, sync: sync, exportJSON: exportJSON, exportCSV: exportCSV))
+        if window == nil, let ai {
+            let host = NSHostingController(rootView: SettingsView(settings: settings, palettes: palettes, notifications: notifications, calendar: calendar, sync: sync, ai: ai, exportJSON: exportJSON, exportCSV: exportCSV))
             let w = NSWindow(contentViewController: host)
             w.title = "Settings"
             w.styleMask = [.titled, .closable]

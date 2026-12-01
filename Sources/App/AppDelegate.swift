@@ -15,6 +15,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var quickAdd: QuickAddController?
     private var store: TaskStore?
     private var sync: NotionSyncEngine?
+    private var ai: AIService?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let settings = AppSettings.shared
@@ -29,6 +30,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let calendar = CalendarService(settings: settings)
         let sync = NotionSyncEngine(store: store, settings: settings)
         let stats = StatsService(context: container.mainContext, tasks: store, habits: habits, settings: settings)
+        let ai = AIService(settings: settings, tasks: store, habits: habits, focus: focus,
+                           calendar: calendar, stats: stats)
 
         let settingsWindow = SettingsWindowController(settings: settings, palettes: palettes, notifications: notifications, calendar: calendar, sync: sync)
         let robot = RobotController(settings: settings, palettes: palettes)
@@ -67,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 .environment(stats)
                 .environment(calendar)
                 .environment(sync)
+                .environment(ai)
         }
 
         // Panel
@@ -107,6 +111,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
         brain.stats = stats
         brain.attach(calendar: calendar)
+        brain.onRecapShown = { kind, _ in ai.writeRecap(kind) }
+        ai.startFocus = { [weak brain] task, minutes in brain?.startFocus(task: task, minutes: minutes) }
+        settingsWindow.ai = ai
         store.rolloverIfNeeded()
 
         // Global hotkeys
@@ -115,6 +122,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         KeyboardShortcuts.onKeyUp(for: .startFocus) { [weak brain] in brain?.toggleFocus() }
 
         self.sync = sync
+        self.ai = ai
         self.container = container
         self.store = store
         self.settingsWindow = settingsWindow

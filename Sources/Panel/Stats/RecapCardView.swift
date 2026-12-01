@@ -7,6 +7,7 @@ enum RecapKind { case daily, weekly }
 struct RecapCardView: View {
     @Environment(StatsService.self) private var stats
     @Environment(PaletteProvider.self) private var palettes
+    @Environment(AIService.self) private var ai
     let kind: RecapKind
     let close: () -> Void
 
@@ -53,6 +54,7 @@ struct RecapCardView: View {
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(.regularMaterial)
+        .task { ai.writeRecap(kind) }
     }
 
     private func section(_ title: String, _ items: [String], empty: String, icon: String, color: Color) -> some View {

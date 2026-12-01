@@ -99,7 +99,7 @@ struct PanelRootView: View {
         case .focus: FocusTabView()
         case .habits: HabitsTabView()
         case .stats: StatsTabView()
-        case .chat: ChatTabView()
+        case .chat: ChatTabView(openSettings: openSettings)
         }
     }
 
@@ -108,6 +108,7 @@ struct PanelRootView: View {
         switch overlay {
         case .dailyRecap: RecapCardView(kind: .daily) { state.overlay = nil }
         case .weeklyRecap: RecapCardView(kind: .weekly) { state.overlay = nil }
+        case .planDay: PlanReviewView { state.overlay = nil }
         }
     }
 }
